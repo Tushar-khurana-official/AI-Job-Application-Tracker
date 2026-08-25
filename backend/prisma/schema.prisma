@@ -53,6 +53,7 @@ model Application {
   updatedAt       DateTime          @updatedAt
   statusHistory   StatusHistory[]
   drafts          Draft[]
+  nudgeLogs       NudgeLog[]
 
   @@unique([userId, jobPostingId])
   @@index([userId])
@@ -66,6 +67,16 @@ model StatusHistory {
   fromStatus    ApplicationStatus?
   toStatus      ApplicationStatus
   changedAt     DateTime           @default(now())
+
+  @@index([applicationId])
+}
+
+model NudgeLog {
+  id            String    @id @default(uuid())
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id])
+  message       String
+  createdAt     DateTime  @default(now())
 
   @@index([applicationId])
 }

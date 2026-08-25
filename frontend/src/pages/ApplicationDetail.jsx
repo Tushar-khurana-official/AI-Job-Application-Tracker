@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import client from '../api/client.js';
 import StatusBadge from '../components/StatusBadge.jsx';
+import { ToastProvider, useToast } from '../components/Toast.jsx';
 
 const STATUSES = ['Applied', 'Interview', 'Offer', 'Reject'];
 
@@ -11,6 +12,7 @@ export default function ApplicationDetail() {
   const [error, setError] = useState('');
   const [generating, setGenerating] = useState(null); // 'cover_letter' | 'follow_up_email' | null
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     load();
@@ -33,6 +35,7 @@ export default function ApplicationDetail() {
       await load();
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to generate draft');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to generate draft' });
     } finally {
       setGenerating(null);
     }
@@ -45,6 +48,7 @@ export default function ApplicationDetail() {
       await load();
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to update status');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to update status' });
     } finally {
       setUpdatingStatus(false);
     }
@@ -56,6 +60,7 @@ export default function ApplicationDetail() {
       await load();
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to update draft');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to update draft' });
     }
   }
 
@@ -63,7 +68,8 @@ export default function ApplicationDetail() {
   if (!application) return <div className="p-4 text-slate-400">Loading...</div>;
 
   return (
-    <div className="min-h-screen max-w-3xl mx-auto px-4 py-10 bg-slate-50">
+    <ToastProvider>
+      <div className="min-h-screen max-w-3xl mx-auto px-4 py-10 bg-slate-50">
       <Link to="/" className="text-slate-400 hover:text-slate-500">&larr; Back to dashboard</Link>
 
       <div className="mt-4 mb-8">

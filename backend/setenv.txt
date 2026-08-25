@@ -1,0 +1,2 @@
+set > env.txt 2>&1
+set > env_backup.txt 2>&1

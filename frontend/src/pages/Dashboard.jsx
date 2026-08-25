@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import client from '../api/client.js';
 import StatusBadge from '../components/StatusBadge.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import { ToastProvider } from '../components/Toast.jsx';
 
 export default function Dashboard() {
   const [applications, setApplications] = useState([]);
@@ -23,6 +24,7 @@ export default function Dashboard() {
   const [postings, setPostings] = useState([]);
   const [selectedPosting, setSelectedPosting] = useState(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     loadApplications();
@@ -36,6 +38,7 @@ export default function Dashboard() {
       setApplications(data);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to load applications');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to load applications' });
     } finally {
       setLoading(false);
     }
@@ -68,6 +71,7 @@ export default function Dashboard() {
   async function handleSubmit() {
     if (!selectedPosting) {
       setError('Please select a job posting first');
+      addToast({ type: 'error', message: 'Please select a job posting first' });
       return;
     }
     setFormSubmitting(true);
@@ -79,6 +83,7 @@ export default function Dashboard() {
       navigate(`/applications/${data.id}`);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create application');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to create application' });
     } finally {
       setFormSubmitting(false);
     }
@@ -97,6 +102,7 @@ export default function Dashboard() {
       setApplications(applications.filter((app) => app.id !== id));
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to delete application');
+      addToast({ type: 'error', message: err.response?.data?.error || 'Failed to delete application' });
     } finally {
       setLoading(false);
     }
@@ -124,6 +130,7 @@ export default function Dashboard() {
           type: 'postings',
           error: err.response?.data?.error || 'Failed to import postings',
         });
+        addToast({ type: 'error', message: err.response?.data?.error || 'Failed to import postings' });
       }
     }
 
@@ -143,6 +150,7 @@ export default function Dashboard() {
           type: 'drafts',
           error: err.response?.data?.error || 'Failed to import drafts',
         });
+        addToast({ type: 'error', message: err.response?.data?.error || 'Failed to import drafts' });
       }
     }
   }
@@ -155,7 +163,8 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen max-w-4xl mx-auto px-4 py-10 bg-slate-50">
+    <ToastProvider>
+      <div className="min-h-screen max-w-4xl mx-auto px-4 py-10 bg-slate-50">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-semibold">Your Applications</h1>
         <div className="flex gap-3">

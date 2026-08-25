@@ -29,11 +29,24 @@ const worker = new Worker(
       console.log(
         `[nudge] Application ${applicationId} status is "${application.status}" — skipping nudge.`
       );
+      // Still log the nudge check result
+      await prisma.nudgeLog.create({
+        data: {
+          applicationId,
+          message: `Skipped nudge: application status is "${application.status}"`,
+        },
+      });
       return;
     }
 
     if (!application.user.phoneNumber) {
       console.log(`[nudge] User ${application.user.id} has no phone number on file — skipping.`);
+      await prisma.nudgeLog.create({
+        data: {
+          applicationId,
+          message: `Skipped nudge: user has no phone number on file`,
+        },
+      });
       return;
     }
 
@@ -43,6 +56,14 @@ const worker = new Worker(
 
     await sendNudge(application.user.phoneNumber, message);
     console.log(`[nudge] Sent nudge for application ${applicationId}`);
+
+    // Log the nudge that was sent
+    await prisma.nudgeLog.create({
+      data: {
+        applicationId,
+        message: 'Nudge SMS sent via Twilio',
+      },
+    });
   },
   { connection }
 );

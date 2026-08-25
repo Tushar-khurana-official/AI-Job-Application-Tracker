@@ -16,6 +16,7 @@ app.use('/auth', authRoutes);
 app.use('/applications', applicationRoutes);
 app.use('/postings', require('./routes/postings'));
 app.use('/import', importRoutes);
+app.use('/nudge-logs', require('./routes/nudgeLogs'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use(errorHandler);
