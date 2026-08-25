@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  name         String?
+  phoneNumber  String?       // E.164 format, e.g. "+14155551234" — used for Twilio nudges
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model JobPosting {
+  id           String        @id @default(uuid())
+  externalId   String?       @unique
+  company      String?
+  role         String?
+  location     String?
+  type         String?
+  postedFrom   DateTime?
+  postedTo     DateTime?
+  description  String        @db.Text
+  source       String        @default("internal") // "internal" | "external"
+  applyUrl     String?       // external application link, only set when source = "external"
+  createdAt    DateTime      @default(now())
+  applications Application[]
+  drafts       Draft[]
+}
+
+enum ApplicationStatus {
+  Applied
+  Interview
+  Offer
+  Reject
+}
+
+model Application {
+  id              String            @id @default(uuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id])
+  jobPostingId    String
+  jobPosting      JobPosting        @relation(fields: [jobPostingId], references: [id])
+  status          ApplicationStatus @default(Applied)
+  applicationDate DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  statusHistory   StatusHistory[]
+  drafts          Draft[]
+
+  @@unique([userId, jobPostingId])
+  @@index([userId])
+  @@index([jobPostingId])
+}
+
+model StatusHistory {
+  id            String             @id @default(uuid())
+  applicationId String
+  application   Application        @relation(fields: [applicationId], references: [id])
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  changedAt     DateTime           @default(now())
+
+  @@index([applicationId])
+}
+
+enum DraftType {
+  cover_letter
+  follow_up_email
+}
+
+enum DraftStatus {
+  draft
+  sent
+}
+
+model Draft {
+  id            String       @id @default(uuid())
+  externalId    String?      @unique
+  jobPostingId  String
+  jobPosting    JobPosting   @relation(fields: [jobPostingId], references: [id])
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id])
+  type          DraftType
+  contents      String       @db.Text
+  status        DraftStatus  @default(draft)
+  createdAt     DateTime     @default(now())
+
+  @@index([jobPostingId])
+  @@index([applicationId])
+}
